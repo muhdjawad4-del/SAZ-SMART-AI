@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAZ SMART AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{
+min-height:100vh;color:white;padding:20px;
+display:flex;align-items:center;justify-content:center;
+background:
+radial-gradient(circle at 15% 15%,#6546c9,transparent 35%),
+radial-gradient(circle at 85% 80%,#087eaa,transparent 35%),
+linear-gradient(135deg,#080b22,#15123c,#071d35);
+}
+.container{
+width:100%;max-width:440px;padding:28px 22px;
+border:1px solid #ffffff35;border-radius:24px;
+background:#ffffff12;backdrop-filter:blur(18px);
+box-shadow:0 15px 50px #0006;
+}
+.logo{
+width:80px;height:80px;margin:0 auto 15px;
+border-radius:23px;display:flex;align-items:center;
+justify-content:center;font-size:23px;font-weight:bold;
+background:linear-gradient(135deg,#00d4ff,#8054ff);
+box-shadow:0 0 30px #4169e1;
+}
+h1{text-align:center;font-size:27px;letter-spacing:1px}
+.subtitle{text-align:center;color:#c6c9ed;margin:9px 0 25px;font-size:14px}
+h2{text-align:center;font-size:19px;margin-bottom:16px}
+input{
+width:100%;padding:14px;margin:8px 0;
+border:1px solid #ffffff35;border-radius:12px;
+background:#ffffff18;color:white;outline:none;font-size:15px;
+}
+input::placeholder{color:#c4c8df}
+button{
+width:100%;padding:14px;margin-top:12px;
+border:0;border-radius:12px;color:white;
+font-size:15px;font-weight:bold;
+background:linear-gradient(100deg,#087dff,#8a4dff);
+cursor:pointer;
+}
+.switch{text-align:center;margin-top:17px;color:#d7d9f2;font-size:14px}
+.switch span{color:#56d9ff;cursor:pointer;font-weight:bold}
+.message{text-align:center;font-size:13px;margin-top:12px;color:#ffe18b}
+#chatPage{display:none}
+.chatbox{
+height:260px;overflow-y:auto;padding:12px;
+border-radius:13px;background:#0003;margin-bottom:12px;
+}
+.bubble{padding:11px;margin:8px 0;border-radius:12px;background:#ffffff20;overflow-wrap:anywhere}
+.user{background:#3159a5;text-align:right}
+.small{text-align:center;color:#aeb8d9;font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="logo">SAZ AI</div>
+<h1>SAZ SMART AI</h1>
+<p class="subtitle">Your Smart AI Assistant</p>
+
+<div id="authPage">
+<div id="registerBox">
+<h2>Create Your Account</h2>
+<input id="regName" placeholder="Your Full Name">
+<input id="regEmail" type="email" placeholder="Email Address">
+<input id="regPassword" type="password" placeholder="Create Password">
+<button id="registerBtn">CREATE ACCOUNT</button>
+<p class="switch">Already have an account? <span id="showLogin">Login</span></p>
+</div>
+
+<div id="loginBox" style="display:none">
+<h2>Welcome Back</h2>
+<input id="loginEmail" type="email" placeholder="Email Address">
+<input id="loginPassword" type="password" placeholder="Password">
+<button id="loginBtn">LOGIN</button>
+<p class="switch">New here? <span id="showRegister">Create Account</span></p>
+</div>
+<p class="message" id="authMessage"></p>
+</div>
+
+<div id="chatPage">
+<h2 id="welcome"></h2>
+<div class="chatbox" id="chatbox">
+<div class="bubble">Welcome to SAZ SMART AI!</div>
+</div>
+<input id="chatInput" placeholder="Write your message...">
+<button id="sendBtn">SEND MESSAGE</button>
+<button id="logoutBtn" style="background:linear-gradient(100deg,#d34b65,#873b8c)">LOG OUT</button>
+</div>
+<p class="small">SAZ SMART AI • Smart Technology</p>
+</div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,updateProfile}from"https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyAksYV2fbZDEHGmBa1XWC-Ra0icA244wEo",
+authDomain:"saz-smart-a-i.firebaseapp.com",
+projectId:"saz-smart-a-i",
+storageBucket:"saz-smart-a-i.firebasestorage.app",
+messagingSenderId:"104398986760",
+appId:"1:104398986760:web:8fb38b4aa74510078bbbbd",
+measurementId:"G-HGS7BDL20E"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const $=id=>document.getElementById(id);
+
+$("showLogin").onclick=()=>{
+$("registerBox").style.display="none";
+$("loginBox").style.display="block";
+$("authMessage").textContent="";
+};
+$("showRegister").onclick=()=>{
+$("loginBox").style.display="none";
+$("registerBox").style.display="block";
+$("authMessage").textContent="";
+};
+$("registerBtn").onclick=async()=>{
+const name=$("regName").value.trim();
+const email=$("regEmail").value.trim();
+const password=$("regPassword").value;
+if(!name||!email||!password){
+$("authMessage").textContent="Please fill all fields.";
+return;
+}
+try{
+const result=await createUserWithEmailAndPassword(auth,email,password);
+await updateProfile(result.user,{displayName:name});
+}catch(error){$("authMessage").textContent=error.message;}
+};
+$("loginBtn").onclick=async()=>{
+try{
+await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);
+}catch(error){$("authMessage").textContent=error.message;}
+};
+onAuthStateChanged(auth,user=>{
+if(user){
+$("authPage").style.display="none";
+$("chatPage").style.display="block";
+$("welcome").textContent="Hello, "+(user.displayName||"User")+"!";
+}else{
+$("authPage").style.display="block";
+$("chatPage").style.display="none";
+}
+});
+$("sendBtn").onclick=()=>{
+const message=$("chatInput").value.trim();
+if(!message)return;
+const bubble=document.createElement("div");
+bubble.className="bubble user";
+bubble.textContent=message;
+$("chatbox").appendChild(bubble);
+const reply=document.createElement("div");
+reply.className="bubble";
+reply.textContent="AI connection is not yet configured.";
+$("chatbox").appendChild(reply);
+$("chatInput").value="";
+$("chatbox").scrollTop=$("chatbox").scrollHeight;
+};
+$("logoutBtn").onclick=()=>signOut(auth);
+</script>
+</body>
+</html>
